@@ -35,7 +35,7 @@ def task_titles(driver):
 
 def test_home_page_loads(driver):
     driver.get(BASE_URL)
-    assert driver.title == "Todo App FAIL"
+    assert driver.title == "Todo App"
     assert driver.find_element(By.ID, "heading").text == "Todo App"
 
 
