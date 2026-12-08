@@ -2,6 +2,8 @@ import os
 import uuid
 
 import pytest
+from selenium.common.exceptions import StaleElementReferenceException
+from selenium.webdriver.support.ui import WebDriverWait
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
 from selenium.webdriver.common.by import By
@@ -22,15 +24,21 @@ def driver():
     browser.quit()
 
 
+def task_titles(driver):
+    for _ in range(5):
+        try:
+            items = driver.find_elements(By.CSS_SELECTOR, "#task-list .task-title")
+            return [item.text for item in items]
+        except StaleElementReferenceException:
+            continue
+    return []
+
+
 def add_task(driver, title):
     driver.get(BASE_URL)
     driver.find_element(By.ID, "task").send_keys(title)
     driver.find_element(By.ID, "add-btn").click()
-
-
-def task_titles(driver):
-    items = driver.find_elements(By.CSS_SELECTOR, "#task-list .task-title")
-    return [item.text for item in items]
+    WebDriverWait(driver, 10).until(lambda d: title in task_titles(d))
 
 
 def test_home_page_loads(driver):
@@ -59,6 +67,7 @@ def test_delete_task(driver):
         if item.find_element(By.CLASS_NAME, "task-title").text == title:
             item.find_element(By.CLASS_NAME, "delete-btn").click()
             break
+    WebDriverWait(driver, 10).until(lambda d: title not in task_titles(d))
     assert title not in task_titles(driver)
 
 
